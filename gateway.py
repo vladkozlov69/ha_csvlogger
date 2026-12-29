@@ -17,16 +17,11 @@ from homeassistant.core import callback
 from homeassistant.helpers import template
 
 from .const import (
-    DOMAIN,
-    CSVLOGGER_GATEWAY,
     CONF_TIME_INTERVAL,
-    CONF_TABLES,
     CONF_FILE_PATH,
     CONF_FILE_PATTERN,
     CONF_COLUMNS
 )
-
-from .exceptions import CSVLoggerGatewayException
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -47,9 +42,13 @@ class Gateway():
     async def async_added_to_hass(self):
         """Handle when an entity is about to be added to Home Assistant."""
         time_interval = self._config_entry.data[CONF_TIME_INTERVAL]
-        tables = self._config_entry.data[CONF_TABLES]
+        table = {
+            CONF_FILE_PATH: self._config_entry.data[CONF_FILE_PATH],
+            CONF_FILE_PATTERN: self._config_entry.data[CONF_FILE_PATTERN],
+            CONF_COLUMNS: self._config_entry.data[CONF_COLUMNS],
+        }
 
-        self._csv_file_service = CSVLoggerService(tables, self._hass)
+        self._csv_file_service = CSVLoggerService([table], self._hass)
 
         _LOGGER.debug('Starting csv logging task')
 
@@ -84,6 +83,11 @@ class Gateway():
         _LOGGER.warning("Stopping processing")
         if self._data_logging_task:
             self._data_logging_task.cancel()
+
+    async def async_flush(self):
+        """Flush open CSV files for this gateway."""
+        if self._csv_file_service is not None:
+            await self._csv_file_service.flush()
 
     async def async_shutdown(self):
         """Stop the logging loop and wait for its cleanup."""
@@ -198,15 +202,3 @@ def create_csvlogger_gateway(config_entry, hass):
     """Create the gateway."""
     gateway = Gateway(config_entry, hass)
     return gateway
-
-
-def get_csv_file_service(hass):
-    """Get the SMS notification service."""
-
-    if CSVLOGGER_GATEWAY not in hass.data[DOMAIN]:
-        _LOGGER.error("CSV Logger gateway not found")
-        raise CSVLoggerGatewayException("CSV Logger gateway not found")
-
-    gateway = hass.data[DOMAIN][CSVLOGGER_GATEWAY]
-
-    return gateway._csv_file_service

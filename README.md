@@ -2,22 +2,33 @@
 
 CSVLogger periodically writes Home Assistant template values to CSV files.
 
-## YAML Configuration
+## UI configuration
 
-Configure `csvlogger` in `configuration.yaml` with:
+Add CSV Logger from Settings, and add one entry for each CSV file. Entries are created, edited, and deleted independently.
 
-- `time_interval`: sample interval in seconds; defaults to `60`.
-- `tables`: output tables, each with a `file_path`, `file_pattern`, and `columns`.
-- `columns`: each column has a CSV `name` and a Jinja `template`.
+- Interval: sample interval in seconds. The default imported from YAML is `60`.
+- Directory: folder where the CSV file is written.
+- Filename pattern: `strftime` pattern for the file name.
+- Columns: one column per line, formatted as `name | template`. The first `|` separates the column name from the Jinja template, so template filters are preserved.
 
-Output patterns use `strftime`. The Home Assistant configuration repository contains the active
-example configuration and host-specific paths.
+```text
+ts | {{ now().strftime('%Y-%m-%d %H:%M:%S') }}
+sensor.rtlaqi_co2 | {{ states('sensor.kitchen_aqi_co2') }}
+```
+
+## YAML import
+
+An existing `csvlogger:` block in `configuration.yaml` is imported once, the first time Home Assistant starts with this version. Each table becomes its own config entry, using the shared `time_interval`. If config entries already exist, the YAML block is left unused and does not overwrite UI changes.
+
+The block can stay in `configuration.yaml` after import. Later edits to it are ignored, and entries edited or deleted in the UI are not re-imported. Remove it once the entries are present.
+
+`time_interval` defaults to `60`. Each table has a `file_path`, `file_pattern`, and `columns`. Each column has a CSV `name` and a Jinja `template`.
+
+Entries created by the previous single-entry format are migrated automatically: the first table stays on the existing entry and the remaining tables become separate entries.
 
 ## Services
 
-- `csvlogger.flush` closes currently open CSV files.
-- `csvlogger.reload` re-reads and validates CSVLogger's YAML configuration, then reloads the
-  integration without restarting Home Assistant.
+- `csvlogger.flush` closes currently open CSV files for every loaded logger.
 
 ## Development
 

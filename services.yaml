@@ -1,4 +1,2 @@
 flush:
-  description: Flushes currently open CSV files.
-reload:
-  description: Reloads CSVLogger YAML configuration without restarting Home Assistant.
+  description: Flushes currently open CSV files for every CSV Logger entry.

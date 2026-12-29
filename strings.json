@@ -1,25 +1,50 @@
 {
-    "config": {
-      "step": {
-        "user": {
-          "title": "Set up CSV Logger",
-          "description": "Are you sure you want to set up CSV Logger?"
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add CSV logger",
+        "description": "Each logger writes one CSV file. Enter one column per line as: name | template. The first | separates the name from the template.",
+        "data": {
+          "time_interval": "Interval (seconds)",
+          "file_path": "Directory",
+          "file_pattern": "Filename pattern",
+          "columns": "Columns"
         }
-      },
-      "abort": {
-        "one_instance_allowed": "Only a single instance is necessary."
       }
     },
-    "options": {
-      "step": {
-        "init": {
-          "data": {
-            "file_path": "File Path"
-          }
+    "error": {
+      "invalid_columns": "Enter at least one column as: name | template",
+      "invalid_path": "Directory is required.",
+      "invalid_pattern": "Filename pattern is required.",
+      "invalid_interval": "Interval must be a whole number of seconds.",
+      "already_configured": "A logger for this directory and filename pattern already exists."
+    },
+    "abort": {
+      "already_configured": "This logger was already imported.",
+      "already_in_progress": "Another CSV Logger setup is already in progress.",
+      "invalid_import_data": "CSV Logger YAML table is incomplete or invalid.",
+      "missing_import_data": "CSV Logger import data was missing."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "CSV logger",
+        "description": "Each logger writes one CSV file. Enter one column per line as: name | template. The first | separates the name from the template.",
+        "data": {
+          "time_interval": "Interval (seconds)",
+          "file_path": "Directory",
+          "file_pattern": "Filename pattern",
+          "columns": "Columns"
         }
-      },
-      "error": {
-        
       }
+    },
+    "error": {
+      "invalid_columns": "Enter at least one column as: name | template",
+      "invalid_path": "Directory is required.",
+      "invalid_pattern": "Filename pattern is required.",
+      "invalid_interval": "Interval must be a whole number of seconds.",
+      "already_configured": "A logger for this directory and filename pattern already exists."
     }
   }
+}
